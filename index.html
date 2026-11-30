@@ -8,7 +8,7 @@
     <title>Yubo Zhao · Academic profile</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%231c2030'/%3E%3Ctext x='32' y='43' fill='%23f8f6f2' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-size='37'%3Eyz.%3C/text%3E%3C/svg%3E">
     <link rel="preload" as="font" type="font/woff2" href="assets/fonts/instrument-serif.woff2" crossorigin>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=heart-layers">
 </head>
 <body id="top">
     <a class="skip-link" href="#about">Skip to content</a>
@@ -37,9 +37,81 @@
                     <a class="text-link" href="https://github.com/Corvus-226" aria-label="Yubo Zhao on GitHub">GitHub</a>
                 </div>
             </div>
-            <img class="profile-illustration" src="assets/heart-section-planes.png"
-                 width="1600" height="1200" fetchpriority="high"
-                 alt="A point-cloud heart intersected by translucent planes, with the cross-sections outlined in red.">
+            <figure class="profile-illustration">
+                <div class="heart-layers" role="img" aria-label="Three ultrasound planes reveal red segmentation contours. From these sparse 2D observations, a point cloud grows into a complete 3D heart.">
+                    <img class="heart-pointcloud" src="assets/heart-layer-pointcloud.webp" width="1600" height="1200" alt="" decoding="async">
+                    <img class="heart-slice heart-slice-top" src="assets/heart-layer-us-1-top.webp" width="1600" height="1200" alt="" decoding="async">
+                    <img class="heart-slice heart-slice-middle" src="assets/heart-layer-us-2-mid.webp" width="1600" height="1200" alt="" decoding="async">
+                    <img class="heart-slice heart-slice-bottom" src="assets/heart-layer-us-3-bot.webp" width="1600" height="1200" alt="" decoding="async">
+                    <img class="heart-contours" src="assets/heart-layer-contours.webp" width="1600" height="1200" alt="" decoding="async">
+                </div>
+                <button type="button" class="heart-replay" aria-label="Replay heart reconstruction" title="Replay heart reconstruction" hidden>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 10a9 9 0 1 1 2.6 8.4M3 4v6h6"/>
+                    </svg>
+                </button>
+            </figure>
+            <script>
+                (() => {
+                    const stack = document.querySelector('.heart-layers');
+                    const replay = document.querySelector('.heart-replay');
+                    const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+                    const canReveal = window.CSS && 'registerProperty' in CSS &&
+                        CSS.supports('mask-image', 'radial-gradient(black, transparent)');
+
+                    function showOriginal() {
+                        const poster = new Image(1600, 1200);
+                        poster.alt = '';
+                        poster.src = 'assets/heart-section-planes.png';
+                        stack.replaceChildren(poster);
+                        delete stack.dataset.motion;
+                    }
+
+                    if (!('decode' in HTMLImageElement.prototype)) {
+                        showOriginal();
+                        return;
+                    }
+                    if (canReveal && motion.matches) stack.dataset.motion = 'waiting';
+
+                    Promise.all(Array.from(stack.children, image => image.decode())).then(() => {
+                        if (!canReveal) return;
+                        let observer;
+
+                        function play() {
+                            delete stack.dataset.motion;
+                            // Commit the reset so even a mid-animation replay starts all five layers together.
+                            void stack.offsetWidth;
+                            stack.dataset.motion = 'playing';
+                            replay.hidden = false;
+                        }
+
+                        function syncMotion() {
+                            observer?.disconnect();
+                            delete stack.dataset.motion;
+                            replay.hidden = true;
+                            if (!motion.matches) return;
+                            if (!('IntersectionObserver' in window)) {
+                                play();
+                                return;
+                            }
+                            stack.dataset.motion = 'waiting';
+                            observer = new IntersectionObserver(([entry]) => {
+                                if (entry.intersectionRatio < 0.4 || !motion.matches) return;
+                                observer.disconnect();
+                                play();
+                            }, { threshold: 0.4 });
+                            observer.observe(stack);
+                        }
+
+                        stack.addEventListener('animationend', event => {
+                            if (event.animationName === 'grow-heart-cloud') delete stack.dataset.motion;
+                        });
+                        replay.addEventListener('click', play);
+                        motion.addEventListener('change', syncMotion);
+                        syncMotion();
+                    }, showOriginal);
+                })();
+            </script>
         </section>
 
         <section id="interests" class="research" aria-labelledby="research-heading">
@@ -99,7 +171,7 @@
                 </div>
             </div>
             <div class="colophon">
-                <p>© 2026 Yubo Zhao · Updated <time datetime="2026-11">Nov 2026</time></p>
+                <p>© 2026 Yubo Zhao · Updated <time datetime="2026-12">Dec 2026</time></p>
                 <a class="text-link" href="#top">Back to top</a>
             </div>
         </div>
