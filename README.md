@@ -2,4 +2,4 @@
 
 Personal homepage, served at https://corvus-226.github.io/ via GitHub Pages.
 
-Static HTML/CSS only: `index.html` + `style.css`, no build step.
+Open `index.html` for a local preview. The page uses `style.css` and serves its fonts from `assets/fonts/`.
